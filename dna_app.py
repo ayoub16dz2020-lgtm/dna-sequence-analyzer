@@ -48,6 +48,12 @@ def parse_fasta_text(raw_text):
     return header, clean_seq
 
 
+def get_reverse_complement(seq):
+    """Return the reverse complement of a DNA sequence."""
+    complement = {"A": "T", "T": "A", "G": "C", "C": "G"}
+    return "".join(complement[base] for base in reversed(seq))
+
+
 def translate_frame(seq, frame):
     """Translate DNA from a given reading frame (0, 1, or 2) until first stop codon."""
     protein_names = []
@@ -102,25 +108,32 @@ if seq:
         gc = (g_count + c_count) / length * 100
         st.write("GC content:", round(gc, 2), "%")
 
-        complement = {"A": "T", "T": "A", "G": "C", "C": "G"}
-        rev_comp = ""
-        for base in reversed(seq):
-            rev_comp = rev_comp + complement[base]
+        rev_comp = get_reverse_complement(seq)
         st.write("Reverse complement:", rev_comp)
 
         # DNA -> RNA (T becomes U)
         rna = seq.replace("T", "U")
         st.write("RNA:", rna)
 
-        # Translate all three reading frames at once
-        frame_0_protein = translate_frame(seq, 0)
-        frame_1_protein = translate_frame(seq, 1)
-        frame_2_protein = translate_frame(seq, 2)
+        # Forward strand reading frames (0, 1, 2)
+        fwd_frame_0 = translate_frame(seq, 0)
+        fwd_frame_1 = translate_frame(seq, 1)
+        fwd_frame_2 = translate_frame(seq, 2)
 
-        st.subheader("Proteins by Reading Frame")
-        st.write("Frame 0:", frame_0_protein)
-        st.write("Frame 1:", frame_1_protein)
-        st.write("Frame 2:", frame_2_protein)
+        st.subheader("Forward Strand Proteins (5' to 3')")
+        st.write("Frame 0:", fwd_frame_0)
+        st.write("Frame 1:", fwd_frame_1)
+        st.write("Frame 2:", fwd_frame_2)
+
+        # Reverse complement strand reading frames (0, 1, 2)
+        rc_frame_0 = translate_frame(rev_comp, 0)
+        rc_frame_1 = translate_frame(rev_comp, 1)
+        rc_frame_2 = translate_frame(rev_comp, 2)
+
+        st.subheader("Reverse Complement Proteins (5' to 3')")
+        st.write("Rev-Comp Frame 0:", rc_frame_0)
+        st.write("Rev-Comp Frame 1:", rc_frame_1)
+        st.write("Rev-Comp Frame 2:", rc_frame_2)
 
         # Build text report for download
         report = (
@@ -134,9 +147,12 @@ if seq:
             f"GC content: {round(gc, 2)}%\n"
             f"Reverse complement: {rev_comp}\n"
             f"RNA: {rna}\n"
-            f"Frame 0 Protein: {frame_0_protein}\n"
-            f"Frame 1 Protein: {frame_1_protein}\n"
-            f"Frame 2 Protein: {frame_2_protein}\n"
+            f"Forward Frame 0 Protein: {fwd_frame_0}\n"
+            f"Forward Frame 1 Protein: {fwd_frame_1}\n"
+            f"Forward Frame 2 Protein: {fwd_frame_2}\n"
+            f"Reverse Complement Frame 0 Protein: {rc_frame_0}\n"
+            f"Reverse Complement Frame 1 Protein: {rc_frame_1}\n"
+            f"Reverse Complement Frame 2 Protein: {rc_frame_2}\n"
         )
 
         st.download_button(
